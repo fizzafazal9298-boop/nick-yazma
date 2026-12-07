@@ -252,6 +252,37 @@ return idx % 3 === 1? g + GLITCH_MARKS[idx % GLITCH_MARKS.length]: g;
 }).join('');
 }
 
+/* Korkutucu (Zalgo): her harfe 2-3 üst üste binen işaret — belirli sırada,
+   böylece statik örnek ile canlı motor bire bir aynı sonucu verir */
+const ZALGO_MARKS = ['̓','̔','̕','̖','̗','̘','̙','̚','̛','̜','̝','̞','̟','̠','̡','̢','̣','̤','̥','̦','̧','̨','̩','̪','̫','̬','̭','̮','̯','̰','̱','̲','̳','̴','̵','̶','̷','̸','̹','̺','̻','̼','̽','̾','̿'];
+function korkutucuStyle(text) {
+let i = 0;
+return graphemes(text).map(g => {
+if (g === ' ') return g;
+const idx = i++;
+const n = 2 + (idx % 2);
+let out = g;
+for (let k = 0; k < n; k++) out += ZALGO_MARKS[(idx * 3 + k * 7) % ZALGO_MARKS.length];
+return out;
+}).join('');
+}
+
+/* Bulanık: her harfe üstte ve altta birer işaret — harf puslu görünür,
+   ama glitch'ten yoğun, korkutucudan sakindir */
+function bulanikStyle(text) {
+return graphemes(text).map(g => (g === ' '? g: g + '̈' + '̣')).join('');
+}
+
+/* Üst-Alt Köprü: her harfin üstünde ve altında çizgi — köprü deseni */
+function kopruStyle(text) {
+return graphemes(text).map(g => (g === ' '? g: g + '̅' + '̲')).join('');
+}
+
+/* Para Sembollü: harflerin arasına ve iki uca dolar işareti */
+function paraStyle(text) {
+return '$' + graphemes(text).join('$') + '$';
+}
+
 /* ---------- Stil listesi ---------- */
 const STYLES = [
 { id: 'bold', name: 'Kalın', group: 'Klasik', fn: mathStyle('bold')},
@@ -294,7 +325,11 @@ const STYLES = [
 { id: 'overline', name: 'Üstü Çizgili (Çatı)', group: 'Efekt', fn: combiningStyle('̅')},
 { id: 'dotbelow', name: 'Altı Noktalı', group: 'Efekt', fn: combiningStyle('̣')},
 { id: 'kirli', name: 'Kirli (Gölgeli)', group: 'Efekt', fn: kirliStyle},
-{ id: 'glitch', name: 'Hafif Glitch', group: 'Efekt', fn: glitchStyle}
+{ id: 'glitch', name: 'Hafif Glitch', group: 'Efekt', fn: glitchStyle},
+{ id: 'korkutucu', name: 'Korkutucu', group: 'Efekt', fn: korkutucuStyle},
+{ id: 'bulanik', name: 'Bulanık', group: 'Efekt', fn: bulanikStyle},
+{ id: 'kopru', name: 'Üst-Alt Köprü', group: 'Efekt', fn: kopruStyle},
+{ id: 'para', name: 'Para Sembollü', group: 'Efekt', fn: paraStyle}
 ];
 
 /* Ana sayfa filtre kategorileri: stil kimliği -> kategori(ler) */
@@ -304,10 +339,12 @@ boldscript: ['kalin', 'elyazisi'], script: ['elyazisi'], fraktur: ['elyazisi'],
 italic: ['elyazisi'], sansitalic: [], sansbolditalic: ['kalin'],
 leet: ['oyun'], runic: ['oyun'], negsquared: ['oyun'], squared: ['oyun'],
 negcircled: ['oyun'], kirli: ['oyun'], glitch: ['oyun'], doublestruck: ['oyun'],
+korkutucu: ['oyun'], bulanik: ['oyun'], para: ['oyun'],
 smallcaps: ['kucuk'], superscript: ['kucuk'], subscript: ['kucuk'],
 strike: ['cizgili'], underline: ['cizgili'], dblunderline: ['cizgili'],
 slash: ['cizgili'], wavunderline: ['cizgili'], longstroke: ['cizgili'],
 overline: ['cizgili'], dotbelow: ['cizgili'], ring: [], xabove: [],
+kopru: ['cizgili'],
 regional: [], circled: [], mono: [], sans: [], fullwidth: [], parenthesized: [],
 upside: [], reverse: [], spaced: [], widespaced: []
 };
