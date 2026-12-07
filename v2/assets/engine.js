@@ -1,6 +1,6 @@
 /* ============================================================
 NickUstası — Şekilli Nick Motoru V2 (engine.js)
-Tek paylaşılan motor: 40+ stil dönüşümü, 30+ süsleyici,
+Tek paylaşılan motor: 50+ stil dönüşümü, 30+ süsleyici,
 kategori filtreleri, mini üreteç, sembol / emoji / kaomoji
 kütüphaneleri, kopyalama, sayaç.
 Türkçe karakterler (ğ ü ş ı ö ç İ i) her stilde korunur:
@@ -283,6 +283,68 @@ function paraStyle(text) {
 return '$' + graphemes(text).join('$') + '$';
 }
 
+/* Ayna Yazısı: harfler ayna karşılıklarıyla değişir ve metin ters çevrilir —
+   aynada okunacak hâle gelir. Ayna glifi olmayan harf aynen kalır. */
+const MIRROR = {
+a:'ɒ',b:'d',c:'ɔ',d:'b',e:'ɘ',f:'ʇ',g:'ϱ',h:'ʜ',k:'ʞ',p:'q',q:'p',r:'ɿ',s:'ƨ',t:'ƚ',y:'ʏ',z:'ƹ',
+B:'ᙠ',C:'Ɔ',D:'ᗡ',E:'Ǝ',F:'ꟻ',K:'ʞ',N:'И',P:'ꟼ',R:'Я',S:'Ƨ',
+'3':'Ɛ'
+};
+function mirrorChar(ch) {
+if (ch === 'ı') return 'ı';
+if (MIRROR[ch]) return MIRROR[ch];
+let base = ch, mark = null;
+if (TR_MAP[ch]) { base = TR_MAP[ch][0]; mark = TR_MAP[ch][1];}
+const out = MIRROR[base];
+if (!out) return ch;
+return mark? out + mark: out;
+}
+function mirrorStyle(text) {
+return graphemes(text).map(g => {
+if (g === ' ') return ' ';
+const first = Array.from(g)[0];
+return mirrorChar(first) + g.slice(first.length);
+}).reverse().join('');
+}
+
+/* Yabancı alfabe görünümlü stiller (Asya / Yunan / Rus / Tay / Ermeni):
+   harf, o alfabede benzeyen glifle değişir; karşılığı olmayan harf ve
+   rakam aynen kalır. Türkçe harfler taban harf + birleşik işaretle korunur,
+   ı noktasız I glifiyle, i noktası üstte kalacak şekilde üretilir. */
+const ASYA = {
+A:'卂',B:'乃',C:'匚',D:'ᗪ',E:'乇',F:'千',G:'Ꮆ',H:'卄',I:'丨',J:'ﾌ',K:'Ҝ',L:'ㄥ',M:'爪',
+N:'几',O:'ㄖ',P:'卩',Q:'Ɋ',R:'尺',S:'丂',T:'ㄒ',U:'ㄩ',V:'ᐯ',W:'山',X:'乂',Y:'ㄚ',Z:'乙',
+'0':'〇'
+};
+const YUNAN = {
+A:'Λ',B:'ß',C:'Ɔ',D:'Ð',E:'Ɛ',F:'Ƒ',G:'Ɠ',H:'Ħ',I:'Ɩ',J:'Ĵ',K:'Ƙ',L:'Ł',M:'M',
+N:'Ɲ',O:'Ø',P:'Ƥ',Q:'Ƣ',R:'Ʀ',S:'Ƨ',T:'Ƭ',U:'Ʋ',V:'Ɣ',W:'Ɯ',X:'Ӿ',Y:'Ƴ',Z:'Ƶ'
+};
+const RUS = {
+A:'Д',B:'Ɓ',C:'Ɔ',D:'Ɗ',E:'Ɛ',F:'Ƒ',G:'Ɠ',H:'Ħ',I:'Ɩ',J:'Ĵ',K:'Ƙ',L:'Ł',M:'M',
+N:'Ɲ',O:'Ø',P:'Ƥ',Q:'Ƣ',R:'Ʀ',S:'Ƨ',T:'Ƭ',U:'Ʋ',V:'Ɣ',W:'Ɯ',X:'Ӿ',Y:'Ƴ',Z:'Ƶ'
+};
+const TAY = {
+A:'卂',B:'乃',C:'匚',D:'ᗪ',E:'乇',F:'丷',G:'Ꮆ',H:'卄',I:'丨',J:'ﾌ',K:'Ҝ',L:'ㄥ',M:'爪',
+N:'れ',O:'ㄖ',P:'卩',Q:'Ɋ',R:'尺',S:'丂',T:'〒',U:'ㄩ',V:'ᐯ',W:'山',X:'乂',Y:'ㄚ',Z:'乙'
+};
+const ERMENI = {
+A:'ա',B:'Ɓ',C:'Ɔ',D:'ժ',E:'ε',F:'Ƒ',G:'ց',H:'հ',I:'ի',J:'յ',K:'կ',L:'լ',M:'մ',
+N:'ո',O:'օ',P:'ք',Q:'Ƣ',R:'ր',S:'ս',T:'տ',U:'ս',V:'վ',W:'ա',X:'Ӿ',Y:'յ',Z:'զ'
+};
+function lookStyle(map) {
+return dictStyle(null, function (ch) {
+if (ch === 'ı') return map.I || ch;
+if (ch === 'i') return (map.I || ch) + '̇';
+if (map[ch]) return map[ch];
+let base = ch, mark = null;
+if (TR_MAP[ch]) { base = TR_MAP[ch][0]; mark = TR_MAP[ch][1];}
+const out = map[base] || map[base.toUpperCase()];
+if (!out) return ch;
+return mark? out + mark: out;
+});
+}
+
 /* ---------- Stil listesi ---------- */
 const STYLES = [
 { id: 'bold', name: 'Kalın', group: 'Klasik', fn: mathStyle('bold')},
@@ -329,8 +391,27 @@ const STYLES = [
 { id: 'korkutucu', name: 'Korkutucu', group: 'Efekt', fn: korkutucuStyle},
 { id: 'bulanik', name: 'Bulanık', group: 'Efekt', fn: bulanikStyle},
 { id: 'kopru', name: 'Üst-Alt Köprü', group: 'Efekt', fn: kopruStyle},
-{ id: 'para', name: 'Para Sembollü', group: 'Efekt', fn: paraStyle}
-];
+{ id: 'para', name: 'Para Sembollü', group: 'Efekt', fn: paraStyle},
+{ id: 'ayna', name: 'Ayna Yazısı', group: 'Efekt', fn: mirrorStyle},
+{ id: 'asya', name: 'Asya Stili', group: 'Yabancı', fn: lookStyle(ASYA)},
+{ id: 'yunan', name: 'Yunan Stili', group: 'Yabancı', fn: lookStyle(YUNAN)},
+{ id: 'rus', name: 'Rus Stili', group: 'Yabancı', fn: lookStyle(RUS)},
+{ id: 'tay', name: 'Tay Stili', group: 'Yabancı', fn: lookStyle(TAY)},
+{ id: 'ermeni', name: 'Ermeni Stili', group: 'Yabancı', fn: lookStyle(ERMENI)}
+];;
+
+/* Oyun kategorisindeki stillerde ('oyun' etiketi) boşluklar, oyunların
+   kabul ettiği görünmez Hangul dolgu karakterine (U+3164) dönüşür;
+   PUBG gibi oyunlar normal boşluğu isim alanında reddeder. Dönüşüm
+   1 harf -> 1 harf olduğu için karakter sayacı etkilenmez. */
+const GAME_SPACE = 'ㅤ';
+function isGameStyle(styleId) {
+return (STYLE_CATS[styleId] || []).indexOf('oyun') !== -1;
+}
+function styleOut(st, text) {
+const t = st.fn(text);
+return isGameStyle(st.id)? t.split(' ').join(GAME_SPACE): t;
+}
 
 /* Ana sayfa filtre kategorileri: stil kimliği -> kategori(ler) */
 const STYLE_CATS = {
@@ -340,6 +421,7 @@ italic: ['elyazisi'], sansitalic: [], sansbolditalic: ['kalin'],
 leet: ['oyun'], runic: ['oyun'], negsquared: ['oyun'], squared: ['oyun'],
 negcircled: ['oyun'], kirli: ['oyun'], glitch: ['oyun'], doublestruck: ['oyun'],
 korkutucu: ['oyun'], bulanik: ['oyun'], para: ['oyun'],
+ayna: [], asya: ['oyun'], yunan: ['oyun'], rus: ['oyun'], tay: ['oyun'], ermeni: ['oyun'],
 smallcaps: ['kucuk'], superscript: ['kucuk'], subscript: ['kucuk'],
 strike: ['cizgili'], underline: ['cizgili'], dblunderline: ['cizgili'],
 slash: ['cizgili'], wavunderline: ['cizgili'], longstroke: ['cizgili'],
@@ -641,7 +723,7 @@ const mixPre = (WRAPPERS.find(x => x.id === state.pre) || WRAPPERS[0]).pre;
 const mixPost = (WRAPPERS.find(x => x.id === state.post) || WRAPPERS[0]).post;
 const mixed = state.pre !== 'none' || state.post !== 'none';
 STYLES.forEach(st => {
-let t = st.fn(raw);
+let t = styleOut(st, raw);
 t = applySeparator(t, state.sep);
 t = mixPre + t + mixPost;
 addCard(t, st.name, catsOf(st.id, mixed? 'suslemeli': ''), 'r:s:' + st.id);
@@ -652,7 +734,7 @@ addHeading('Süslü Kombinasyonlar');
 COMBOS.forEach(([sid, wid]) => {
 const st = STYLES.find(x => x.id === sid);
 const wr = WRAPPERS.find(x => x.id === wid);
-addCard(wr.pre + st.fn(raw) + wr.post, st.name + ' + ' + wr.name, catsOf(sid, 'suslemeli'), 'r:c:' + sid + ':' + wid);
+addCard(wr.pre + styleOut(st, raw) + wr.post, st.name + ' + ' + wr.name, catsOf(sid, 'suslemeli'), 'r:c:' + sid + ':' + wid);
 });
 
 /* 3) Ayraçlı stiller */
@@ -660,7 +742,7 @@ addHeading('Ayraçlı Stiller');
 SEP_COMBOS.forEach(([sid, spid]) => {
 const st = STYLES.find(x => x.id === sid);
 const sp = SEPARATORS.find(x => x.id === spid);
-addCard(applySeparator(st.fn(raw), spid), st.name + ' + ' + sp.name + ' ayracı', catsOf(sid), 'r:p:' + sid + ':' + spid);
+addCard(applySeparator(styleOut(st, raw), spid), st.name + ' + ' + sp.name + ' ayracı', catsOf(sid), 'r:p:' + sid + ':' + spid);
 });
 
 grid.appendChild(frag);
@@ -682,8 +764,8 @@ hint(phP, 'PUBG Mobile (16)', 16);
 hint(phI, 'Instagram adı (30)', 30);
 }
 
-/* Etkin kategori filtresi yeniden uygulanır (kartlar taze basıldı) */
-if (activeFilter !== 'all') applyFilters();
+/* Etkin kategori filtresi + arama yeniden uygulanır (kartlar taze basıldı) */
+applyFilters();
 }
 
 function initGenerator() {
@@ -754,7 +836,7 @@ sec.appendChild(h);
 const grid = document.createElement('div');
 grid.className = 'results-grid';
 groups[gname].forEach(st => {
-const t = st.fn(currentText());
+const t = styleOut(st, currentText());
 const card = document.createElement('button');
 card.type = 'button';
 card.className = 'result-card';
@@ -850,7 +932,7 @@ grid.className = 'results-grid';
 names.forEach((name, i) => {
 const st = STYLES.find(x => x.id === styleIds[i % styleIds.length]) || STYLES[0];
 const wr = WRAPPERS.find(x => x.id === wraps[i % wraps.length]) || WRAPPERS[0];
-const t = wr.pre + st.fn(name) + wr.post;
+const t = wr.pre + styleOut(st, name) + wr.post;
 const card = document.createElement('button');
 card.type = 'button';
 card.className = 'result-card';
@@ -928,15 +1010,44 @@ if (activeFilter === 'fav') applyFilters();
 showToast(on? 'Favorilere eklendi': 'Favorilerden çıkarıldı');
 }
 
-/* ---------- Kategori filtreleri + favori filtresi (ana sayfa) ---------- */
+/* ---------- Kategori filtreleri + arama + favori filtresi (ana sayfa) ---------- */
 let activeFilter = 'all';
+let genSearch = '', dirSearch = '';
+/* Türkçe duyarsız eşleştirme: KALPLI / kalpli / kalplı hepsi "Kalpli"yi bulur,
+   yildiz yazmak da "Yıldızlı"yı bulur. */
+function normTR(s) {
+return (s || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase()
+.replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+.replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c');
+}
+function cardName(card) {
+const n = card.querySelector('.result-tag, .dir-name');
+return n? n.textContent: '';
+}
 function applyFilters() {
 const f = activeFilter;
-document.querySelectorAll('#results .result-card, .dir-card').forEach(card => {
+function catShow(card) {
 const cats = (card.getAttribute('data-cat') || '').split(' ');
-const show = f === 'all' || cats.indexOf(f) !== -1 ||
+return f === 'all' || cats.indexOf(f) !== -1 ||
 (f === 'fav' && FAVS.has(card.getAttribute('data-fav-key')));
+}
+let genVisible = 0;
+document.querySelectorAll('#results .result-card, #style-groups .result-card').forEach(card => {
+const show = catShow(card) &&
+(!genSearch || normTR(cardName(card)).indexOf(genSearch) !== -1);
 card.style.display = show? '': 'none';
+if (show) genVisible++;
+});
+document.querySelectorAll('.lib-group').forEach(g => {
+const any = Array.prototype.some.call(g.querySelectorAll('.result-card'), c => c.style.display !== 'none');
+g.style.display = any? '': 'none';
+});
+let dirVisible = 0;
+document.querySelectorAll('.dir-card').forEach(card => {
+const show = catShow(card) &&
+(!dirSearch || normTR(cardName(card)).indexOf(dirSearch) !== -1);
+card.style.display = show? '': 'none';
+if (show) dirVisible++;
 });
 document.querySelectorAll('#results .results-grid').forEach(g => {
 const any = Array.prototype.some.call(g.children, c => c.style.display !== 'none');
@@ -950,6 +1061,10 @@ g.style.display = any? '': 'none';
 const sec = g.closest('section');
 if (sec) sec.style.display = any? '': 'none';
 });
+const gnr = document.getElementById('gen-no-results');
+if (gnr) gnr.classList.toggle('show', !!genSearch && genVisible === 0);
+const dnr = document.getElementById('dir-no-results');
+if (dnr) dnr.classList.toggle('show', !!dirSearch && dirVisible === 0);
 }
 function initFilters() {
 const bar = document.getElementById('filter-chips');
@@ -996,7 +1111,7 @@ const raw = (input && input.value.trim()) || cfg.sample || 'Şahin';
 const st = STYLES[Math.floor(Math.random() * STYLES.length)];
 const pool = WRAPPERS.filter(w => w.id !== 'none');
 const wr = Math.random() < 0.25? WRAPPERS[0]: pool[Math.floor(Math.random() * pool.length)];
-const t = wr.pre + st.fn(raw) + wr.post;
+const t = wr.pre + styleOut(st, raw) + wr.post;
 textEl.textContent = t;
 nameEl.textContent = wr.id === 'none'? st.name: st.name + ' + ' + wr.name;
 card.setAttribute('data-copy', t);
@@ -1037,7 +1152,7 @@ grid.innerHTML = '';
 MINI_STYLES.forEach(id => {
 const st = STYLES.find(x => x.id === id);
 if (!st) return;
-const t = st.fn(raw);
+const t = styleOut(st, raw);
 const card = document.createElement('button');
 card.type = 'button';
 card.className = 'result-card';
@@ -1064,7 +1179,7 @@ const sample = card.getAttribute('data-sample') || 'Şahin';
 const raw = typed || sample;
 const st = STYLES.find(x => x.id === card.getAttribute('data-style'));
 if (!st) return;
-let t = st.fn(raw);
+let t = styleOut(st, raw);
 t = applySeparator(t, card.getAttribute('data-sep') || 'none');
 t = applyWrapper(t, card.getAttribute('data-wrap') || 'none');
 const sampleEl = card.querySelector('.dir-sample');
@@ -1077,11 +1192,55 @@ if (input) input.addEventListener('input', update);
 update();
 }
 
+/* ---------- Karanlık mod düğmesi (seçim localStorage'da saklanır;
+   ilk ziyaret cihaz tercihine uyar — <head> içindeki erken betik ayarlar) ---------- */
+function initTheme() {
+const btn = document.getElementById('theme-toggle');
+if (!btn) return;
+function sync() {
+const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+btn.textContent = dark? '☀': '☾';
+btn.setAttribute('aria-pressed', dark? 'true': 'false');
+btn.title = dark? 'Aydınlık moda geç': 'Karanlık moda geç';
+}
+btn.addEventListener('click', () => {
+const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+const next = dark? 'light': 'dark';
+document.documentElement.setAttribute('data-theme', next);
+try { localStorage.setItem('nu-theme', next);} catch (e) { /* gizli sekme vb. */}
+sync();
+});
+sync();
+}
+
+/* ---------- Stil arama (üreteç sonuçları + isimli kart dizini) ---------- */
+function initSearch() {
+const gs = document.getElementById('style-search');
+if (gs) gs.addEventListener('input', () => { genSearch = normTR(gs.value.trim()); applyFilters();});
+const ds = document.getElementById('dir-search');
+if (ds) ds.addEventListener('input', () => { dirSearch = normTR(ds.value.trim()); applyFilters();});
+}
+
+/* ---------- Yapışkan araç çubuğu: nick kutusu kaydırırken üstte kalır;
+   yapışınca ek satırlar gizlenir, panel ince bir çubuğa dönüşür ---------- */
+function initSticky() {
+const panel = document.querySelector('.tool-panel.tool-sticky');
+const sentinel = document.querySelector('.sticky-sentinel');
+if (!panel || !sentinel || !('IntersectionObserver' in window)) return;
+const io = new IntersectionObserver(entries => {
+panel.classList.toggle('is-stuck', !entries[0].isIntersecting);
+}, { threshold: 0 });
+io.observe(sentinel);
+}
+
 /* ---------- Başlat ---------- */
 document.addEventListener('DOMContentLoaded', function () {
+initTheme();
 initGenerator();
 initDirectory();
 initFilters();
+initSearch();
+initSticky();
 initShuffle();
 initReveal();
 initMiniGenerator();
