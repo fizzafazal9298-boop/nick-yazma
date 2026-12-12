@@ -128,23 +128,23 @@ a { color: var(--blue-dark); }
 @keyframes wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(-1.2deg) translateY(-1px); } }
 
 /* ---------- araç paneli ---------- */
-.tool-panel { background: var(--card); border: 2px solid var(--ink); border-radius: 20px; padding: 26px; margin: 22px 0 8px; box-shadow: 10px 10px 0 rgba(22,35,59,.9); }
-.tool-panel label { font-weight: 800; display: block; margin-bottom: 10px; font-size: 1.05rem; }
+.tool-panel { background: var(--card); border: 2px solid var(--ink); border-radius: 20px; padding: 18px 20px; margin: 16px 0 8px; box-shadow: 10px 10px 0 rgba(22,35,59,.9); }
+.tool-panel label { font-weight: 800; display: block; margin-bottom: 8px; font-size: 1rem; }
 .input-row { display: flex; gap: 10px; }
-.input-row input { flex: 1; font: inherit; font-size: 1.3rem; font-weight: 600; padding: 14px 18px; border: 2px solid var(--line-dark); border-radius: 14px; background: var(--card); color: var(--ink); min-width: 0; }
+.input-row input { flex: 1; font: inherit; font-size: 1.15rem; font-weight: 600; padding: 11px 16px; border: 2px solid var(--line-dark); border-radius: 14px; background: var(--card); color: var(--ink); min-width: 0; }
 .input-row input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px var(--blue-soft); }
-.tool-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .9rem; margin-top: 10px; flex-wrap: wrap; }
+.tool-meta { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .9rem; margin-top: 8px; flex-wrap: wrap; }
 .tool-meta .over { color: #B3261E; font-weight: 700; }
-.platform-hints { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.platform-hints { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .ph { font-size: .85rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: #EDF4FF; color: var(--blue-dark); border: 1.5px solid var(--blue-soft); }
 .ph.ok { background: #E5F7EE; color: #0B7A4C; border-color: var(--green-soft); }
 .ph.over { background: #FDECEC; color: #B3261E; border-color: #F3B4B4; }
 .ph-note { color: var(--muted); font-size: .78rem; flex-basis: 100%; }
-.decorator-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+.decorator-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 200px; }
 .field label { font-size: .88rem; margin: 0; color: var(--ink-soft); font-weight: 700; }
-.field select { font: inherit; padding: 10px 12px; border: 1.5px solid var(--line-dark); border-radius: 10px; background: var(--card); color: var(--ink); }
-.chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+.field select { font: inherit; padding: 8px 10px; border: 1.5px solid var(--line-dark); border-radius: 10px; background: var(--card); color: var(--ink); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
 .chip { font: inherit; font-size: .92rem; font-weight: 600; background: var(--soft-panel); border: 1.5px solid var(--line); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 .chip:hover { border-color: var(--blue); color: var(--blue-dark); }
 .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 20px 0 4px; }
@@ -166,7 +166,8 @@ a { color: var(--blue-dark); }
 /* ---------- yapışkan araç çubuğu ---------- */
 .sticky-sentinel { height: 1px; }
 .tool-panel.tool-sticky { position: sticky; top: 12px; z-index: 45; }
-.tool-panel.tool-sticky.is-stuck { box-shadow: 6px 6px 0 rgba(22,35,59,.9), 0 16px 34px rgba(22,35,59,.28); }
+.tool-panel.tool-sticky.is-stuck { padding: 12px 16px; box-shadow: 6px 6px 0 rgba(22,35,59,.9), 0 16px 34px rgba(22,35,59,.28); }
+.tool-panel.tool-sticky.is-stuck > label { display: none; }
 :root[data-theme="dark"] .tool-panel.tool-sticky.is-stuck { box-shadow: 6px 6px 0 rgba(0,0,0,.7), 0 16px 34px rgba(0,0,0,.5); }
 .tool-panel.tool-sticky.is-stuck .decorator-row,
 .tool-panel.tool-sticky.is-stuck .chips,
@@ -174,8 +175,7 @@ a { color: var(--blue-dark); }
 .tool-panel.tool-sticky.is-stuck .platform-hints { display: none; }
 @media (max-width: 640px) {
   .tool-panel.tool-sticky { top: 8px; }
-  .tool-panel.tool-sticky.is-stuck { padding: 14px 16px; }
-  .tool-panel.tool-sticky.is-stuck label { display: none; }
+  .tool-panel { padding: 16px; }
 }
 
 /* ---------- sonuç kartları ---------- */

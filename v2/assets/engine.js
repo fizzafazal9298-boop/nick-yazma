@@ -1227,8 +1227,25 @@ function initSticky() {
 const panel = document.querySelector('.tool-panel.tool-sticky');
 const sentinel = document.querySelector('.sticky-sentinel');
 if (!panel || !sentinel || !('IntersectionObserver' in window)) return;
+let fullH = 0;
+function measure() { if (!panel.classList.contains('is-stuck')) fullH = panel.offsetHeight; }
+measure();
+window.addEventListener('load', measure);
+window.addEventListener('resize', measure);
 const io = new IntersectionObserver(entries => {
-panel.classList.toggle('is-stuck', !entries[0].isIntersecting);
+const stuck = !entries[0].isIntersecting;
+if (stuck === panel.classList.contains('is-stuck')) return;
+if (stuck) {
+if (!fullH) fullH = panel.offsetHeight;
+panel.classList.add('is-stuck');
+/* Panel ince çubuğa dönüşünce sayfa yüksekliği değişmesin diye
+   aradaki fark alt boşlukla telafi edilir; kaydırma zıplamaz. */
+panel.style.marginBottom = Math.max(8, fullH - panel.offsetHeight + 8) + 'px';
+} else {
+panel.classList.remove('is-stuck');
+panel.style.marginBottom = '';
+fullH = panel.offsetHeight;
+}
 }, { threshold: 0 });
 io.observe(sentinel);
 }
