@@ -760,7 +760,7 @@ el.textContent = label + ': ' + (n === 0? 'nickini yaz': (n <= max? '✓ sığar
 el.classList.toggle('ok', n > 0 && n <= max);
 el.classList.toggle('over', n > max);
 }
-hint(phP, 'PUBG Mobile (16)', 16);
+hint(phP, 'PUBG Mobile (14)', 14);
 hint(phI, 'Instagram adı (30)', 30);
 }
 

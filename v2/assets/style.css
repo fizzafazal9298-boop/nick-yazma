@@ -76,7 +76,7 @@ body {
   line-height: 1.65;
   font-size: 17px;
 }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: none; margin: 0 auto; padding: 0 28px; }
 a { color: var(--blue-dark); }
 ::selection { background: var(--amber-soft); }
 
@@ -237,7 +237,7 @@ a { color: var(--blue-dark); }
 .btn.ghost { background: var(--card); color: var(--ink); border-color: var(--line-dark); box-shadow: none; }
 
 /* ---------- stil nehri ---------- */
-.river-block { width: 100vw; margin-left: calc(50% - 50vw); margin-top: 64px; background: var(--band); color: #EAF1FB; padding: 44px max(20px, calc(50vw - 560px)) 40px; }
+.river-block { margin: 64px -28px 0; background: var(--band); color: #EAF1FB; padding: 44px 28px 40px; }
 .river-block .block-head { margin-top: 0; }
 .river-block .block-head h2 { color: #fff; }
 .river-block .block-head p { color: #A9BBD4; }
@@ -364,6 +364,8 @@ html.js .rv.in { opacity: 1; transform: none; }
 }
 @media (max-width: 640px) {
   body { font-size: 16px; }
+  .wrap { padding: 0 14px; }
+  .river-block { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; }
   .tool-panel { padding: 18px; box-shadow: 6px 6px 0 rgba(22,35,59,.9); }
   .content { padding: 20px; }
   .input-row input { font-size: 1.12rem; }
